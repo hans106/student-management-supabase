@@ -3,48 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Supabase Students</title>
+  <title>Student Management</title>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
 </head>
-<body onload="loadUser()" class="bg-gray-100 min-h-screen p-8">
-  <div class="max-w-2xl mx-auto bg-white shadow-md rounded-xl p-6">
-    <div class="flex items-center justify-between mb-4">
-      <h1 class="text-2xl font-bold">Student Management</h1>
-      <div class="flex items-center space-x-3">
-        <span id="user" class="text-sm text-gray-700"></span>
-        <button onclick="logout()" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm">Logout</button>
+<body onload="loadUser()" class="bg-gray-100 min-h-screen flex items-center justify-center p-4 md:p-8">
+  <main class="w-full max-w-6xl bg-white shadow-md rounded-xl p-4 md:p-8">
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b">
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-bold">Student Management</h1>
+        <span id="liveStatus" role="status" class="text-sm font-medium px-3 py-1 rounded-full bg-gray-200 text-gray-700">Connecting...</span>
       </div>
+      <div class="flex items-center gap-3">
+        <span id="userInitial" aria-hidden="true" class="flex items-center justify-center w-9 h-9 rounded-full bg-blue-600 text-white font-semibold"></span>
+        <span id="user" class="text-sm text-gray-700 truncate" style="max-width: 10rem"></span>
+        <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 text-sm">Logout</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <!-- Form tambah/update -->
+      <section class="border rounded-lg p-5">
+        <h2 id="formTitle" class="text-lg font-semibold mb-4">Add Student</h2>
+        <form id="studentForm" class="space-y-4">
+          <input type="hidden" id="studentId">
+          <div>
+            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+            <input id="name" type="text" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+          </div>
+          <div>
+            <label for="major" class="block text-sm font-medium text-gray-700 mb-1">Major</label>
+            <input id="major" type="text" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+          </div>
+          <div>
+            <label for="gpa" class="block text-sm font-medium text-gray-700 mb-1">GPA</label>
+            <input id="gpa" type="number" step="0.01" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+          </div>
+          <button id="submitBtn" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+            Add Student
+          </button>
+          <button id="cancelBtn" type="button" onclick="resetForm()" class="hidden w-full border border-gray-300 text-gray-700 py-2 rounded hover:bg-gray-100">
+            Cancel
+          </button>
+        </form>
+      </section>
+
+      <!-- Tabel data -->
+      <section class="lg:col-span-2 min-w-0">
+        <h2 class="text-lg font-semibold mb-4">Student List <span id="studentCount" class="text-gray-600 font-normal"></span></h2>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-gray-200">
+                <th class="p-2 border">ID</th>
+                <th class="p-2 border">Name</th>
+                <th class="p-2 border">Major</th>
+                <th class="p-2 border">GPA</th>
+                <th class="p-2 border">Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
-
-    <!-- Form tambah/update -->
-    <form id="studentForm" class="mb-6">
-      <input type="hidden" id="studentId">
-      <div class="grid grid-cols-3 gap-4">
-        <input id="name" type="text" placeholder="Name" class="border p-2 rounded" required>
-        <input id="major" type="text" placeholder="Major" class="border p-2 rounded" required>
-        <input id="gpa" type="number" step="0.01" placeholder="GPA" class="border p-2 rounded" required>
-      </div>
-      <button id="submitBtn" class="mt-3 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
-        Add Student
-      </button>
-    </form>
-
-    <hr class="mb-4">
-
-    <!-- Tabel data -->
-    <table class="w-full border-collapse">
-      <thead>
-        <tr class="bg-gray-200">
-          <th class="p-2 border">ID</th>
-          <th class="p-2 border">Name</th>
-          <th class="p-2 border">Major</th>
-          <th class="p-2 border">GPA</th>
-          <th class="p-2 border">Action</th>
-        </tr>
-      </thead>
-      <tbody id="studentTable"></tbody>
-    </table>
-  </div>
+  </main>
 
   <script src="script.js"></script>
 </body>

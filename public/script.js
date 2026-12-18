@@ -3,6 +3,9 @@ const tableBody = document.getElementById('studentTable')
 const form = document.getElementById('studentForm')
 const submitBtn = document.getElementById('submitBtn')
 const idInput = document.getElementById('studentId')
+const formTitle = document.getElementById('formTitle')
+const cancelBtn = document.getElementById('cancelBtn')
+const liveStatus = document.getElementById('liveStatus')
 
 function getToken() {
   return localStorage.getItem('token')
@@ -54,7 +57,12 @@ async function loadUser() {
   const data = await res.json()
   if (data.error) return (location = 'login.html')
 
-  document.getElementById('user').innerText = 'Logged in as: ' + data.user.email
+  // Nama diisi saat register; email lengkap muncul saat kursor diarahkan
+  const displayName = data.user.user_metadata?.display_name || data.user.email
+  const userLabel = document.getElementById('user')
+  userLabel.textContent = displayName
+  userLabel.title = data.user.email
+  document.getElementById('userInitial').textContent = displayName.charAt(0).toUpperCase()
 }
 
 function logout() {
@@ -80,18 +88,29 @@ async function fetchStudents() {
 function renderTable(students) {
   if (!tableBody) return
   tableBody.innerHTML = ''
+  document.getElementById('studentCount').textContent = `(${students.length})`
+  if (students.length === 0) {
+    tableBody.innerHTML = '<tr><td colspan="5" class="border p-6 text-center text-gray-600">No students yet. Add one using the form.</td></tr>'
+    return
+  }
   students.forEach(s => {
     const row = document.createElement('tr')
     row.innerHTML = `
-      <td class="border p-2 text-center">${s.id}</td>
-      <td class="border p-2">${s.name}</td>
-      <td class="border p-2">${s.major}</td>
-      <td class="border p-2 text-center">${s.gpa}</td>
-      <td class="border p-2 text-center space-x-2">
-        <button onclick="editStudent(${s.id}, '${s.name}', '${s.major}', ${s.gpa})" class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600">Edit</button>
-        <button onclick="deleteStudent(${s.id})" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">Delete</button>
+      <td class="border p-2 text-center"></td>
+      <td class="border p-2"></td>
+      <td class="border p-2"></td>
+      <td class="border p-2 text-center"></td>
+      <td class="border p-2 text-center space-x-2 whitespace-nowrap">
+        <button class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600">Edit</button>
+        <button class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">Delete</button>
       </td>
     `
+    // Isi data lewat textContent supaya nama berisi petik atau HTML tetap aman
+    const values = [s.id, s.name, s.major, s.gpa]
+    values.forEach((value, i) => { row.cells[i].textContent = value })
+    const [editBtn, deleteBtn] = row.querySelectorAll('button')
+    editBtn.onclick = () => editStudent(s.id, s.name, s.major, s.gpa)
+    deleteBtn.onclick = () => deleteStudent(s.id)
     tableBody.appendChild(row)
   })
 }
@@ -146,17 +165,18 @@ function editStudent(id, name, major, gpa) {
   document.getElementById('name').value = name
   document.getElementById('major').value = major
   document.getElementById('gpa').value = gpa
+  formTitle.textContent = 'Edit Student'
   submitBtn.textContent = 'Update Student'
-  submitBtn.classList.remove('bg-blue-600')
-  submitBtn.classList.add('bg-yellow-500', 'hover:bg-yellow-600')
+  cancelBtn.classList.remove('hidden')
+  document.getElementById('name').focus()
 }
 
 function resetForm() {
   idInput.value = ''
   form.reset()
+  formTitle.textContent = 'Add Student'
   submitBtn.textContent = 'Add Student'
-  submitBtn.classList.remove('bg-yellow-500', 'hover:bg-yellow-600')
-  submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700')
+  cancelBtn.classList.add('hidden')
 }
 
 async function deleteStudent(id) {
@@ -172,15 +192,23 @@ async function deleteStudent(id) {
 fetchStudents()
 
 // connect ke /events hanya di halaman yang punya tabel mahasiswa
+function setLiveStatus(isLive) {
+  liveStatus.textContent = isLive ? '● Live' : 'Reconnecting...'
+  liveStatus.className = 'text-sm font-medium px-3 py-1 rounded-full ' +
+    (isLive ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700')
+}
+
 if (tableBody) {
   const eventSource = new EventSource('/events')
 
   eventSource.onopen = () => {
     console.log('Connected to SSE')
+    setLiveStatus(true)
   }
 
   eventSource.onerror = (e) => {
     console.error('SSE Error:', e)
+    setLiveStatus(false)
   }
 
   eventSource.onmessage = (event) => {
